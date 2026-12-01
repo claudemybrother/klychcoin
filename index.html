@@ -5,69 +5,90 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KlychCoin</title>
 <style>
-  :root { --bg:#fff; --text:#000; --muted:#818c99; --blue:#528bcc; --blue-l:#aec6e0; --gray:#ebedf0; --line:#e7e8ec; }
+  :root { --text:#000; --muted:#818c99; --blue:#528bcc; --blue-l:#aec6e0; --gray:#ebedf0; --line:#e7e8ec; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:-apple-system, "Segoe UI", Roboto, Arial, sans-serif; user-select:none; overflow:hidden; }
-  .app { max-width:480px; height:100%; margin:0 auto; display:flex; flex-direction:column; align-items:center; padding:18px 16px 0; position:relative; }
-  .label { font-size:13px; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; margin-top:6px; }
-  .balance { display:flex; align-items:center; gap:10px; margin:6px 0 4px; }
+  html, body { margin:0; height:100%; background:#fff; color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; user-select:none; overflow:hidden; }
+  button { font-family:inherit; }
+  :focus-visible { outline:3px solid #2a5885; outline-offset:2px; }
+  .app { max-width:480px; height:100%; margin:0 auto; display:flex; flex-direction:column; align-items:center; padding:16px 16px 0; overflow-y:auto; }
+  .label { font-size:13px; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; margin-top:4px; }
+  .balance { display:flex; align-items:center; gap:10px; margin:4px 0 2px; }
   .balance b { font-size:44px; font-weight:700; letter-spacing:-.5px; }
-  .badge { display:inline-flex; align-items:center; justify-content:center; border:2px solid currentColor; border-radius:50%; width:1em; height:1em; font-size:40px; line-height:1; }
-  .badge i { font-style:normal; font-size:.55em; }
-  .rate { font-size:13px; color:var(--blue); margin-bottom:14px; }
+  .badge { display:inline-flex; align-items:center; justify-content:center; border:2px solid currentColor; border-radius:50%; width:1em; height:1em; font-size:40px; flex:none; }
+  .badge svg { width:64%; height:64%; }
+  .rate { font-size:13px; color:var(--blue); }
+  .idl { background:none; border:0; color:var(--muted); font-size:12px; padding:4px 8px; cursor:pointer; }
+  #net { font-size:12px; color:#e64646; min-height:14px; text-align:center; }
+  .pill { background:var(--gray); border:0; color:var(--blue); border-radius:16px; padding:6px 14px; font-size:13px; font-weight:600; cursor:pointer; margin:4px 0 12px; }
   .actions { display:flex; gap:12px; width:100%; }
-  .act { flex:1; border:0; background:none; cursor:pointer; font:inherit; color:var(--muted); font-size:14px; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0; }
+  .act { flex:1; border:0; background:none; cursor:pointer; color:var(--muted); font-size:14px; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0; }
   .act .sq { width:100%; height:66px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff; box-shadow:0 6px 14px rgba(0,0,0,.14); }
   .o { background:linear-gradient(135deg,#ffa066,#f26c4f); } .p { background:linear-gradient(135deg,#9a6cff,#5a3be0); } .k { background:linear-gradient(135deg,#f777b8,#e3409b); }
   .sep { width:100%; border-top:1px solid var(--line); margin:16px 0 10px; }
   .auto-l { align-self:flex-start; font-size:12px; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; margin-bottom:8px; }
-  .getb { width:100%; background:var(--gray); border:0; border-radius:10px; padding:16px; font:inherit; font-weight:700; font-size:14px; letter-spacing:.5px; color:var(--blue); cursor:pointer; }
-  .coinwrap { flex:1; display:flex; align-items:center; justify-content:center; width:100%; position:relative; min-height:0; }
-  #coin { width:min(62vw, 250px, 38vh); aspect-ratio:1; border-radius:50%; border:0; cursor:pointer; background:radial-gradient(circle at 50% 40%, #6a9bff, #4a7df5); box-shadow:0 0 0 14px rgba(82,139,255,.18), 0 0 0 28px rgba(82,139,255,.08); color:rgba(255,255,255,.55); font-weight:800; transition:transform .06s; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:0; }
-  #coin .k1 { font-size:min(18vw,70px); line-height:1; }
-  #coin .k2 { font-size:min(9vw,34px); letter-spacing:1px; }
+  #autoRow { display:flex; gap:10px; width:100%; overflow-x:auto; padding-bottom:4px; }
+  .getb { width:100%; background:var(--gray); border:0; border-radius:10px; padding:16px; font-weight:700; font-size:14px; letter-spacing:.5px; color:var(--blue); cursor:pointer; }
+  .ac { flex:none; display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:10px 14px 10px 10px; cursor:pointer; min-width:170px; }
+  .ac .ico { position:relative; width:40px; height:40px; display:flex; align-items:center; justify-content:center; }
+  .ac .ico svg { width:36px; height:36px; }
+  .ac .x { position:absolute; left:-6px; top:-6px; background:var(--blue); color:#fff; font-size:11px; font-weight:700; border-radius:6px; padding:1px 5px; }
+  .ac .n { font-size:15px; } .ac .s { font-size:13px; color:var(--muted); }
+  .coinwrap { flex:1; display:flex; align-items:center; justify-content:center; width:100%; position:relative; min-height:200px; padding:10px 0 18px; }
+  #coin { width:min(62vw,250px,34vh); min-width:170px; aspect-ratio:1; border-radius:50%; border:0; padding:0; background:none; cursor:pointer; transition:transform .06s; box-shadow:0 0 0 14px rgba(82,139,255,.16), 0 0 0 28px rgba(82,139,255,.07); }
+  #coin svg { width:100%; height:100%; display:block; }
   #coin:active { transform:scale(.95); }
   .float { position:absolute; pointer-events:none; color:var(--blue); font-weight:700; font-size:22px; animation:up .8s ease-out forwards; }
   @keyframes up { to { transform:translateY(-80px); opacity:0; } }
-  :focus-visible { outline:3px solid #2a5885; outline-offset:2px; }
 
-  .ov { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:5; }
+  .ov { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:6; }
   .ov.on { display:flex; }
-  .sheet { background:#fff; width:100%; max-width:480px; max-height:82%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; animation:sl .22s ease-out; padding-bottom:env(safe-area-inset-bottom,0); }
+  .sheet { background:#fff; width:100%; max-width:480px; max-height:86%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; animation:sl .22s ease-out; }
   @keyframes sl { from { transform:translateY(100%); } }
   .sh { display:flex; align-items:center; justify-content:space-between; padding:16px 16px 12px; border-bottom:1px solid var(--line); }
   .sh b { font-size:18px; }
-  .x { width:28px; height:28px; border-radius:50%; border:0; background:var(--gray); color:var(--muted); font-size:15px; cursor:pointer; }
-  .sb { overflow-y:auto; padding:0 16px 8px; }
+  .x2 { width:28px; height:28px; border-radius:50%; border:0; background:var(--gray); color:var(--muted); font-size:15px; cursor:pointer; }
+  .sb { overflow-y:auto; padding:0 16px 14px; }
   .sec { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:14px 0 2px; }
   .it { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); align-items:center; }
   .it:last-child { border-bottom:0; }
-  .ic { width:58px; height:58px; border:1px solid var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; flex:none; }
+  .ic { width:58px; height:58px; border:1px solid var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .ic svg { width:38px; height:38px; }
   .inf { flex:1; min-width:0; }
-  .row { display:flex; justify-content:space-between; align-items:center; font-size:14px; gap:6px; }
+  .row { display:flex; justify-content:space-between; align-items:center; font-size:15px; gap:6px; }
   .gain { color:var(--blue); font-weight:600; font-size:13px; display:flex; align-items:center; gap:4px; white-space:nowrap; }
-  .gain .badge { font-size:15px; border-width:1.5px; }
-  .buy { margin-top:6px; background:var(--blue); color:#fff; border:0; border-radius:16px; padding:7px 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
-  .buy .badge { font-size:14px; border-width:1.5px; }
+  .gain .badge, .buy .badge { font-size:15px; border-width:1.5px; }
+  .buy { margin-top:6px; background:var(--blue); color:#fff; border:0; border-radius:16px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
   .buy:disabled { background:var(--blue-l); cursor:not-allowed; }
-  .txt { padding:12px 0; font-size:14px; line-height:1.5; }
-  .txt p { margin:8px 0; } .txt .m { color:var(--muted); }
-  .rst { background:none; border:1px solid var(--line); color:var(--muted); border-radius:8px; padding:8px 12px; font:inherit; font-size:13px; cursor:pointer; margin:8px 0 12px; }
-
-  input { width:100%; padding:11px 12px; margin:6px 0; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:15px; background:#fff; color:#000; user-select:text; }
-  .me { color:var(--text); font-weight:600; }
+  .txt { padding:12px 0; font-size:14px; line-height:1.5; } .m { color:var(--muted); }
   .err { color:#e64646; } .okk { color:#4bb34b; }
-  .tr { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:15px; gap:8px; }
-  .tr.mine { background:#eef4fb; margin:0 -16px; padding:11px 16px; }
-  .tr b { color:var(--blue); }
-  #net { font-size:12px; color:#e64646; min-height:14px; }
+  input { width:100%; padding:11px 12px; margin:6px 0; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:15px; color:#000; background:#fff; user-select:text; }
+  .seg { display:flex; gap:6px; margin:12px 0 4px; }
+  .seg button, .tabs button { border:0; background:none; color:var(--muted); padding:8px 14px; border-radius:18px; font-size:15px; cursor:pointer; }
+  .seg .on, .tabs .on { background:var(--gray); color:#000; }
+
+  .page { position:fixed; inset:0; max-width:480px; margin:0 auto; background:#fff; display:none; flex-direction:column; z-index:4; }
+  .page.on { display:flex; }
+  .ph { display:flex; align-items:center; padding:14px 12px; font-size:18px; }
+  .ph b { flex:1; text-align:center; margin-right:36px; }
+  .back { width:36px; height:36px; border:0; background:none; font-size:30px; line-height:1; cursor:pointer; color:#000; }
+  .tabs { display:flex; gap:4px; padding:0 12px 10px; border-bottom:1px solid var(--line); }
+  #topBox { overflow-y:auto; flex:1; }
+  .tr { display:flex; align-items:center; gap:14px; padding:10px 16px; cursor:pointer; }
+  .tr.mine { background:#eef4fb; }
+  .tr .rk { width:20px; color:var(--blue); font-weight:700; font-size:18px; text-align:center; }
+  .av { width:48px; height:48px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px; flex:none; background:#9aa7b8; }
+  .av img { width:100%; height:100%; object-fit:cover; }
+  .tr .nm { font-size:16px; } .tr .bl { color:var(--muted); font-size:14px; display:flex; align-items:center; gap:5px; }
+  .tr .bl .badge { font-size:15px; border-width:1.5px; }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="label">Ваш счёт · <span class="me" id="who">…</span></div>
-  <div class="balance"><b id="bal">0</b><span class="badge"><i>🔑</i></span></div>
-  <div class="rate" id="rate"></div><div id="net"></div>
+  <div class="label">Ваш счёт</div>
+  <div class="balance"><b id="bal">0</b><span class="badge"><svg viewBox="0 0 64 64" fill="currentColor"><path fill-rule="evenodd" d="M7 32a13 13 0 1 0 26 0a13 13 0 1 0-26 0Z M15 32a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z"/><path d="M30 29h28v6h-4v6h-6v-6h-4v8h-6v-8h-8z"/></svg></span></div>
+  <div class="rate" id="rate"></div>
+  <button class="idl" id="idline" data-open="me"></button>
+  <div id="net"></div>
   <div class="actions">
     <button class="act" data-open="top"><span class="sq o">★</span>Топ</button>
     <button class="act" data-open="send"><span class="sq p">➦</span>Перевести</button>
@@ -75,153 +96,277 @@
   </div>
   <div class="sep"></div>
   <div class="auto-l">Автоматически</div>
-  <button class="getb" data-open="shop">⚡ ПОЛУЧИТЬ УСКОРЕНИЯ</button>
-  <div class="coinwrap" id="cw"><button id="coin" aria-label="Фармить ключи"><span class="k1">🔑</span><span class="k2">klych</span></button></div>
+  <div id="autoRow"></div>
+  <div class="coinwrap" id="cw"><button id="coin" aria-label="Фармить ключи"><svg viewBox="0 0 200 200"><defs><radialGradient id="g1" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#7aa9ff"/><stop offset="1" stop-color="#3f74f0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="#5b8def"/><circle cx="100" cy="100" r="90" fill="url(#g1)"/><circle cx="100" cy="100" r="76" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><g transform="translate(100 86) rotate(-35) scale(1.5) translate(-32.5 -32)" fill="#fff" fill-opacity=".6"><path fill-rule="evenodd" d="M7 32a13 13 0 1 0 26 0a13 13 0 1 0-26 0Z M15 32a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z"/><path d="M30 29h28v6h-4v6h-6v-6h-4v8h-6v-8h-8z"/></g><text x="100" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="26" fill="#fff" fill-opacity=".6">klych</text></svg></button></div>
 </div>
 
-<div class="ov" id="ov-shop"><div class="sheet"><div class="sh"><b>Ускорения</b><button class="x" data-close aria-label="Закрыть">✕</button></div><div class="sb" id="shopList"></div></div></div>
-<div class="ov" id="ov-top"><div class="sheet"><div class="sh"><b>Топ игроков</b><button class="x" data-close aria-label="Закрыть">✕</button></div><div class="sb" id="topList"></div></div></div>
-<div class="ov" id="ov-send"><div class="sheet"><div class="sh"><b>Перевести</b><button class="x" data-close aria-label="Закрыть">✕</button></div><div class="sb"><div class="txt">
-  <p class="m">Ник получателя и сумма. Перевод приходит сразу.</p>
-  <input id="toName" placeholder="Ник получателя" maxlength="20" autocomplete="off">
-  <input id="toAmt" type="number" inputmode="numeric" min="1" placeholder="Сумма">
-  <button class="buy" id="sendBtn" style="margin-top:10px">Перевести</button><p id="sendMsg"></p></div></div></div></div>
-<div class="ov on" id="ov-reg"><div class="sheet"><div class="sh"><b>Добро пожаловать</b></div><div class="sb"><div class="txt">
-  <p>Придумай ник. С ним тебя увидят в общем топе и смогут перевести ключи.</p>
-  <input id="regName" placeholder="Твой ник" maxlength="20" autocomplete="off">
-  <button class="buy" id="regBtn" style="margin-top:10px">Начать</button><p id="regMsg"></p></div></div></div></div>
+<div class="page" id="pg-top">
+  <div class="ph"><button class="back" data-close aria-label="Назад">‹</button><b>Топ</b></div>
+  <div class="tabs"><button data-tab="all" class="on">Общий</button><button data-tab="friends">Друзья</button><button data-tab="comm">Сообщества</button></div>
+  <div id="topBox"></div>
+</div>
 
+<div class="ov" id="ov-shop"><div class="sheet"><div class="sh"><b>Ускорения</b><button class="x2" data-close aria-label="Закрыть">✕</button></div><div class="sb" id="shopList"></div></div></div>
+<div class="ov" id="ov-send"><div class="sheet"><div class="sh"><b>Перевести</b><button class="x2" data-close aria-label="Закрыть">✕</button></div><div class="sb">
+  <div class="seg"><button data-mode="player" class="on">Игроку</button><button data-mode="community">Сообществу</button></div>
+  <input id="toId" type="number" inputmode="numeric" placeholder="ID игрока">
+  <div id="toName" class="txt m" style="padding:0 2px"></div>
+  <input id="toAmt" type="number" inputmode="numeric" min="1" placeholder="Сумма">
+  <button class="buy" id="sendBtn" style="margin-top:10px">Перевести</button><p id="sendMsg" class="txt"></p></div></div></div>
+<div class="ov" id="ov-cc"><div class="sheet"><div class="sh"><b>Новое сообщество</b><button class="x2" data-close aria-label="Закрыть">✕</button></div><div class="sb">
+  <p class="txt m">Создание стоит <span id="ccFee">500</span> ключей. Сообщество получает ключи от игроков и поднимается в топе.</p>
+  <input id="ccName" placeholder="Название" maxlength="30" autocomplete="off">
+  <input id="ccGid" placeholder="ID группы на kaltent (необязательно)" maxlength="32" autocomplete="off">
+  <button class="buy" id="ccBtn" style="margin-top:10px">Создать</button><p id="ccMsg" class="txt"></p></div></div></div>
+<div class="ov" id="ov-me"><div class="sheet"><div class="sh"><b>Профиль</b><button class="x2" data-close aria-label="Закрыть">✕</button></div><div class="sb">
+  <p class="txt"><b id="meName"></b><br><span class="m">ID для переводов: <b id="meId"></b></span></p>
+  <p class="txt m">Код входа нужен, чтобы вернуться в аккаунт, если браузер забудет игру. Никому его не показывай.</p>
+  <input id="meCode" type="password" readonly>
+  <button class="buy" id="meShow">Показать код</button>
+  <p class="txt m" style="margin-top:14px">Войти в другой аккаунт по коду:</p>
+  <input id="meLogin" placeholder="Код входа" autocomplete="off">
+  <button class="buy" id="meLoginBtn">Войти</button><p id="meMsg" class="txt"></p></div></div></div>
+<div class="ov" id="ov-reg"><div class="sheet"><div class="sh"><b>Добро пожаловать</b></div><div class="sb">
+  <p class="txt">Придумай ник для общего топа.</p>
+  <input id="regName" placeholder="Твой ник" maxlength="30" autocomplete="off">
+  <button class="buy" id="regBtn">Начать</button>
+  <p class="txt m" style="margin-top:14px">Или войди по коду:</p>
+  <input id="regCode" placeholder="Код входа" autocomplete="off">
+  <button class="buy" id="regCodeBtn">Войти</button><p id="regMsg" class="txt"></p></div></div></div>
+
+<script src="https://kaltent.online/assets/packages/static/openvk/js/GameAPI.js"></script>
 <script>
-const API = '';   // оставь пустым, если игру раздаёт этот же сервер. Иначе: 'https://адрес-сервера'
+const API = '';   // пусто, если игру раздаёт этот же сервер
 const AUTO = [
-  {id:'a1', ic:'🧒', name:'Помощник',      inc:1,   base:100,    unit:'/сек'},
-  {id:'a2', ic:'🐀', name:'Крыса-вор',     inc:8,   base:1100,   unit:'/сек'},
-  {id:'a3', ic:'🤖', name:'Робот-слесарь', inc:50,  base:12000,  unit:'/сек'},
-  {id:'a4', ic:'🏰', name:'Замок ключей',  inc:400, base:130000, unit:'/сек'}
+  {id:'a1', name:'Помощник',      inc:1,   base:100,    unit:'/сек'},
+  {id:'a2', name:'Крыса-вор',     inc:8,   base:1100,   unit:'/сек'},
+  {id:'a3', name:'Робот-слесарь', inc:50,  base:12000,  unit:'/сек'},
+  {id:'a4', name:'Замок ключей',  inc:400, base:130000, unit:'/сек'}
 ];
 const CLICK = [
-  {id:'c1', ic:'🪛', name:'Отмычка',         inc:1,   base:50,    unit:'/клик'},
-  {id:'c2', ic:'🧲', name:'Магнитный брелок',inc:5,   base:500,   unit:'/клик'},
-  {id:'c3', ic:'⚙️', name:'Станок',          inc:25,  base:5000,  unit:'/клик'},
-  {id:'c4', ic:'🏭', name:'Ключевой завод',  inc:150, base:60000, unit:'/клик'}
+  {id:'c1', name:'Отмычка',          inc:1,   base:50,    unit:'/клик'},
+  {id:'c2', name:'Магнитный брелок', inc:5,   base:500,   unit:'/клик'},
+  {id:'c3', name:'Станок',           inc:25,  base:5000,  unit:'/клик'},
+  {id:'c4', name:'Ключевой завод',   inc:150, base:60000, unit:'/клик'}
 ];
-const $ = id => document.getElementById(id);
-const fmt = n => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-const badge = '<span class="badge"><i>🔑</i></span>';
-let token = ''; try { token = localStorage.getItem('klych_token') || ''; } catch (e) {}
-let me = null, pending = 0, busy = false, tickN = 0;
+const ICONS = {
+ a1: `<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="10" fill="#528bcc"/><path d="M12 54c0-11 9-18 20-18s20 7 20 18z" fill="#7aa9dd"/></svg>`,
+ a2: `<svg viewBox="0 0 64 64"><path d="M10 42c-6 0-8-8-4-12" fill="none" stroke="#e8a0a0" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="40" rx="20" ry="12" fill="#9a8878"/><circle cx="46" cy="34" r="10" fill="#b9a99a"/><circle cx="42" cy="24" r="5" fill="#e8a0a0"/><circle cx="49" cy="32" r="1.8" fill="#222"/><circle cx="55" cy="36" r="1.8" fill="#e06b6b"/></svg>`,
+ a3: `<svg viewBox="0 0 64 64"><rect x="29" y="10" width="6" height="10" fill="#528bcc"/><circle cx="32" cy="9" r="4" fill="#f26c4f"/><rect x="14" y="20" width="36" height="28" rx="7" fill="#7aa9dd"/><rect x="8" y="28" width="5" height="12" rx="2" fill="#528bcc"/><rect x="51" y="28" width="5" height="12" rx="2" fill="#528bcc"/><circle cx="24" cy="33" r="4.5" fill="#fff"/><circle cx="40" cy="33" r="4.5" fill="#fff"/><circle cx="24" cy="33" r="2" fill="#222"/><circle cx="40" cy="33" r="2" fill="#222"/><rect x="23" y="41" width="18" height="3" rx="1.5" fill="#2a5885"/></svg>`,
+ a4: `<svg viewBox="0 0 64 64"><g fill="#9aa7b8"><rect x="12" y="26" width="40" height="28"/><rect x="12" y="18" width="8" height="10"/><rect x="28" y="18" width="8" height="10"/><rect x="44" y="18" width="8" height="10"/></g><path d="M32 18V6l10 4-10 4" fill="#f26c4f"/><path d="M26 54V42a6 6 0 0 1 12 0v12z" fill="#5a3be0"/><rect x="16" y="33" width="5" height="7" rx="2" fill="#2a5885"/><rect x="43" y="33" width="5" height="7" rx="2" fill="#2a5885"/></svg>`,
+ c1: `<svg viewBox="0 0 64 64"><path d="M16 50L42 24c3-3 8-2 9 2" stroke="#9aa7b8" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M12 54l10-10" stroke="#f26c4f" stroke-width="9" stroke-linecap="round"/></svg>`,
+ c2: `<svg viewBox="0 0 64 64"><path d="M16 46V30a16 16 0 0 1 32 0v16" fill="none" stroke="#e64646" stroke-width="10"/><rect x="11" y="42" width="10" height="12" fill="#e9eff6"/><rect x="43" y="42" width="10" height="12" fill="#e9eff6"/></svg>`,
+ c3: `<svg viewBox="0 0 64 64"><g fill="#9aa7b8"><circle cx="32" cy="32" r="17"/><rect x="28" y="6" width="8" height="12" rx="2"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(90 32 32)"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(180 32 32)"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(270 32 32)"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(45 32 32)"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(135 32 32)"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(225 32 32)"/><rect x="28" y="6" width="8" height="12" rx="2" transform="rotate(315 32 32)"/></g><circle cx="32" cy="32" r="6" fill="#fff"/></svg>`,
+ c4: `<svg viewBox="0 0 64 64"><circle cx="54" cy="8" r="4" fill="#cfd6e0"/><path d="M8 54V30l14 8V30l14 8V30l14 8V14h8v40z" fill="#8a7bd8"/><rect x="14" y="44" width="6" height="6" fill="#fff"/><rect x="26" y="44" width="6" height="6" fill="#fff"/><rect x="38" y="44" width="6" height="6" fill="#fff"/></svg>`
+};
+[...AUTO, ...CLICK].forEach(i => { i.ic = ICONS[i.id]; });
 
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const fmt = n => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const KEYSVG = `<svg viewBox="0 0 64 64" fill="currentColor"><path fill-rule="evenodd" d="M7 32a13 13 0 1 0 26 0a13 13 0 1 0-26 0Z M15 32a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z"/><path d="M30 29h28v6h-4v6h-6v-6h-4v8h-6v-8h-8z"/></svg>`;
+const badge = '<span class="badge">' + KEYSVG + '</span>';
+const open = n => $('ov-' + n).classList.add('on');
+
+let token = '', me = null, pending = 0, busy = false, tickN = 0, lastSig = '';
+let cfg = { communityFee: 500 }, sendMode = 'player', topTab = 'all';
+try { token = localStorage.getItem('klych_token') || ''; } catch (e) {}
+const saveToken = t => { token = t; try { localStorage.setItem('klych_token', t); } catch (e) {} };
 const lvl = id => (me && me.lv[id]) || 0;
 const cost = it => Math.floor(it.base * Math.pow(1.15, lvl(it.id)));
+const setNet = t => { $('net').textContent = t || ''; };
 
 async function call(path, body) {
-  const r = await fetch(API + path, { method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body === undefined ? undefined : JSON.stringify(body) });
+  let r;
+  try { r = await fetch(API + path, { method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  catch (e) { const x = new Error('Нет связи с сервером'); x.net = true; throw x; }
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { showReg(); throw new Error(j.error || 'Нужно войти заново'); }
-  if (!r.ok) throw new Error(j.error || 'Ошибка');
+  if (!r.ok) { const x = new Error(j.error || 'Ошибка'); x.status = r.status; throw x; }
   return j;
 }
-function showReg() { token = ''; try { localStorage.removeItem('klych_token'); } catch (e) {} me = null; $('ov-reg').classList.add('on'); }
-function setNet(t) { $('net').textContent = t || ''; }
 
+// ---------- kaltent (GameAPI.js) ----------
+const inKaltent = () => typeof VKAPI !== 'undefined' && window.parent !== window;
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+async function getKaltentUser() {
+  try {
+    if (!inKaltent()) return null;
+    const r = await withTimeout(VKAPI.getUser(), 2500);
+    const u = r.user || r.response || r;
+    const id = u.id ?? u.uid ?? u.user_id;
+    const name = String(u.name || [u.first_name, u.last_name].filter(Boolean).join(' ') || '').replace(/[^\p{L}\d _.\-]/gu, '').trim().slice(0, 30);
+    return { kid: id != null ? String(id) : '', name, av: u.photo_200 || u.photo_100 || u.photo_50 || u.photo || u.avatar || '' };
+  } catch (e) { return null; }
+}
+async function getFriendIds() {
+  if (!inKaltent()) throw new Error('no');
+  const r = await withTimeout(VKAPI.execute('friends.get', {}), 4000);
+  const x = r.response ?? r, arr = Array.isArray(x) ? x : (x.items || x.ids || []);
+  return arr.map(i => (i && typeof i === 'object') ? i.id : i).filter(v => v != null).map(String);
+}
+
+// ---------- вход ----------
+async function register(name, kid, av) {
+  const r = await fetch(API + '/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, kid, av }) }).catch(() => { throw new Error('Нет связи с сервером'); });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Ошибка');
+  saveToken(j.token); me = j.me;
+}
+async function loginCode(code, msgEl) {
+  const old = token; token = String(code || '').trim();
+  try { me = (await call('/api/state', {})).me; saveToken(token); enter(); return true; }
+  catch (e) { token = old; msgEl.className = 'txt err'; msgEl.textContent = e.status === 401 ? 'Неверный код' : e.message; return false; }
+}
+function enter() { $('ov-reg').classList.remove('on'); $('ov-me').classList.remove('on'); setNet(''); lastSig = ''; buildShop(); render(); }
+async function boot() {
+  $('rate').textContent = 'Загрузка…';
+  call('/api/config').then(j => { cfg = j; $('ccFee').textContent = j.communityFee; }).catch(() => {});
+  if (token) {
+    try { me = (await call('/api/state', {})).me; return enter(); }
+    catch (e) { if (e.status !== 401) { setNet(e.message); return setTimeout(boot, 3000); } token = ''; }
+  }
+  const u = await getKaltentUser();
+  if (u && u.name.length >= 2) { try { await register(u.name, u.kid, u.av); return enter(); } catch (e) { setNet(e.message); } }
+  if (u) $('regName').value = u.name;
+  open('reg');
+}
+$('regBtn').onclick = async () => {
+  const m = $('regMsg'); m.className = 'txt'; m.textContent = '';
+  const u = await getKaltentUser();
+  try { await register($('regName').value, u && u.kid, u && u.av); enter(); } catch (e) { m.className = 'txt err'; m.textContent = e.message; }
+};
+$('regCodeBtn').onclick = () => loginCode($('regCode').value, $('regMsg'));
+$('meLoginBtn').onclick = () => loginCode($('meLogin').value, $('meMsg'));
+$('meShow').onclick = () => { const i = $('meCode'); i.type = i.type === 'password' ? 'text' : 'password'; i.value = token; };
+
+// ---------- отрисовка ----------
 function buildShop() {
   const box = $('shopList'); box.innerHTML = '';
   [['Автофарм', AUTO], ['За клик', CLICK]].forEach(([title, list]) => {
-    box.insertAdjacentHTML('beforeend', '<div class="sec">' + title + '</div>');
+    box.append(el('div', 'sec', title));
     list.forEach(it => {
-      const d = document.createElement('div'); d.className = 'it'; d._it = it;
+      const d = el('div', 'it'); d._it = it;
       d.innerHTML = '<div class="ic">' + it.ic + '</div><div class="inf"><div class="row"><span class="nm"></span><span class="gain">+' + fmt(it.inc) + it.unit + ' ' + badge + '</span></div><button class="buy"></button></div>';
       d.querySelector('.buy').onclick = async () => {
         if (!me || me.bal < cost(it)) return;
-        try { const j = await call('/api/buy', { id: it.id }); me = j.me; setNet(''); } catch (e) { setNet(e.message); }
+        try { me = (await call('/api/buy', { id: it.id })).me; setNet(''); } catch (e) { setNet(e.message); }
         render();
       };
-      box.appendChild(d);
+      box.append(d);
     });
+  });
+}
+function renderAuto() {
+  const row = $('autoRow'); row.innerHTML = '';
+  const owned = AUTO.filter(i => lvl(i.id) > 0);
+  if (!owned.length) { const b = el('button', 'getb', '⚡ ПОЛУЧИТЬ УСКОРЕНИЯ'); b.onclick = () => open('shop'); row.append(b); return; }
+  owned.forEach(it => {
+    const c = el('div', 'ac'), n = lvl(it.id);
+    c.innerHTML = '<div class="ico">' + it.ic + (n > 1 ? '<span class="x">x' + n + '</span>' : '') + '</div><div><div class="n"></div><div class="s"></div></div>';
+    c.querySelector('.n').textContent = it.name; c.querySelector('.s').textContent = '+' + fmt(it.inc * n) + '/сек';
+    c.onclick = () => open('shop'); row.append(c);
   });
 }
 function render() {
   if (!me) return;
-  $('who').textContent = me.name;
   $('bal').textContent = fmt(me.bal);
   $('rate').textContent = '+' + fmt(me.perClick) + ' за клик · +' + fmt(me.perSec) + ' в сек';
+  $('idline').textContent = me.name + ' · ID ' + me.id;
+  const sig = JSON.stringify(me.lv); if (sig !== lastSig) { lastSig = sig; renderAuto(); }
   document.querySelectorAll('#shopList .it').forEach(d => {
     const it = d._it, c = cost(it), b = d.querySelector('.buy');
     d.querySelector('.nm').textContent = it.name + (lvl(it.id) ? ' · ' + lvl(it.id) : '');
     b.innerHTML = 'Купить за ' + fmt(c) + ' ' + badge; b.disabled = me.bal < c;
   });
 }
-buildShop();
 
-async function openTop() {
-  $('ov-top').classList.add('on');
-  const box = $('topList'); box.innerHTML = '<div class="txt m">Загрузка…</div>';
-  try {
-    const j = await call('/api/top');
-    box.innerHTML = '';
-    j.top.forEach((p, i) => {
-      const r = document.createElement('div'); r.className = 'tr' + (me && p.name === me.name ? ' mine' : '');
-      const a = document.createElement('span'); a.textContent = (i + 1) + '. ' + p.name;
-      const b = document.createElement('b'); b.textContent = fmt(p.bal) + ' 🔑';
-      r.append(a, b); box.appendChild(r);
-    });
-    if (!j.top.length) box.innerHTML = '<div class="txt m">Пока никого нет</div>';
-  } catch (e) { box.innerHTML = '<div class="txt err"></div>'; box.firstChild.textContent = e.message; }
+// ---------- топ, сообщества, переводы ----------
+const COLORS = ['#528bcc', '#e3409b', '#5a3be0', '#f26c4f', '#4bb34b', '#d89a00', '#2a9d8f'];
+function avatar(p) {
+  const d = el('div', 'av'), ini = () => { d.textContent = (p.name || '?').trim().charAt(0).toUpperCase(); d.style.background = COLORS[p.id % COLORS.length]; };
+  if (p.av) { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.alt = ''; i.onerror = () => { i.remove(); ini(); }; i.src = p.av; d.append(i); } else ini();
+  return d;
 }
+function topRow(p, i, kind) {
+  const r = el('div', 'tr' + (kind === 'player' && me && p.id === me.id ? ' mine' : ''));
+  const info = el('div'); info.append(el('div', 'nm', p.name));
+  const bl = el('div', 'bl'); bl.append(el('span', null, fmt(p.bal))); bl.insertAdjacentHTML('beforeend', badge); info.append(bl);
+  r.append(el('div', 'rk', i + 1), avatar(p), info);
+  if (!(kind === 'player' && me && p.id === me.id)) r.onclick = () => openSend({ type: kind === 'comm' ? 'community' : 'player', id: p.id, name: p.name });
+  return r;
+}
+async function loadTop() {
+  const box = $('topBox'); box.innerHTML = ''; box.append(el('div', 'txt m', 'Загрузка…')); box.firstChild.style.padding = '16px';
+  try {
+    let list, kind = 'player';
+    if (topTab === 'comm') { list = (await call('/api/communities', {})).top; kind = 'comm'; }
+    else if (topTab === 'friends') {
+      let kids; try { kids = await getFriendIds(); } catch (e) { box.innerHTML = ''; const t = el('div', 'txt m', 'Список друзей недоступен: kaltent не передал его приложению.'); t.style.padding = '16px'; box.append(t); return; }
+      list = (await call('/api/top', { scope: 'friends', kids })).top;
+    } else list = (await call('/api/top', { scope: 'all' })).top;
+    box.innerHTML = '';
+    if (kind === 'comm') { const b = el('button', 'buy', '＋ Создать сообщество'); b.style.margin = '12px 16px'; b.onclick = () => open('cc'); box.append(b); }
+    if (!list.length) { const t = el('div', 'txt m', 'Пока никого нет'); t.style.padding = '16px'; box.append(t); }
+    list.forEach((p, i) => box.append(topRow(p, i, kind)));
+  } catch (e) { box.innerHTML = ''; const t = el('div', 'txt err', e.message); t.style.padding = '16px'; box.append(t); }
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  topTab = b.dataset.tab; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); loadTop();
+});
+function setMode(m) {
+  sendMode = m; document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('toId').placeholder = m === 'player' ? 'ID игрока' : 'ID сообщества';
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { setMode(b.dataset.mode); $('toName').textContent = ''; });
+function openSend(t) { setMode(t ? t.type : 'player'); $('toId').value = t ? t.id : ''; $('toName').textContent = t ? t.name : ''; $('sendMsg').textContent = ''; open('send'); }
+$('sendBtn').onclick = async () => {
+  const m = $('sendMsg'); m.className = 'txt'; m.textContent = '';
+  try {
+    const j = await call(sendMode === 'player' ? '/api/send' : '/api/community/send', { to: $('toId').value, amount: $('toAmt').value });
+    me = j.me; render(); m.className = 'txt okk'; m.textContent = 'Отправлено: ' + j.sent.to + ' · ' + fmt(j.sent.amount); $('toAmt').value = '';
+    if ($('pg-top').classList.contains('on')) loadTop();
+  } catch (e) { m.className = 'txt err'; m.textContent = e.message; }
+};
+$('ccBtn').onclick = async () => {
+  const m = $('ccMsg'); m.className = 'txt'; m.textContent = '';
+  try {
+    const j = await call('/api/community/create', { name: $('ccName').value, kgid: $('ccGid').value });
+    me = j.me; render(); m.className = 'txt okk'; m.textContent = 'Создано. ID сообщества: ' + j.community.id; $('ccName').value = '';
+    if ($('pg-top').classList.contains('on')) loadTop();
+  } catch (e) { m.className = 'txt err'; m.textContent = e.message; }
+};
+
+// ---------- навигация ----------
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
   const n = b.dataset.open;
-  if (n === 'top') openTop(); else $('ov-' + n).classList.add('on');
+  if (n === 'top') { topTab = 'all'; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'all')); $('pg-top').classList.add('on'); loadTop(); }
+  else if (n === 'send') openSend();
+  else { if (n === 'me' && me) { $('meName').textContent = me.name; $('meId').textContent = me.id; $('meCode').value = token; $('meCode').type = 'password'; } open(n); }
 });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ov, .page').classList.remove('on'));
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ov-reg') o.classList.remove('on'); }));
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ov').classList.remove('on'));
 
-$('regBtn').onclick = async () => {
-  const m = $('regMsg'); m.className = ''; m.textContent = '';
-  try {
-    const r = await fetch(API + '/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: $('regName').value }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'Ошибка');
-    token = j.token; try { localStorage.setItem('klych_token', token); } catch (e) {}
-    me = j.me; $('ov-reg').classList.remove('on'); render();
-  } catch (e) { m.className = 'err'; m.textContent = e.message === 'Failed to fetch' ? 'Нет связи с сервером' : e.message; }
-};
-$('sendBtn').onclick = async () => {
-  const m = $('sendMsg'); m.className = ''; m.textContent = '';
-  try {
-    const j = await call('/api/send', { to: $('toName').value, amount: $('toAmt').value });
-    me = j.me; render(); m.className = 'okk'; m.textContent = 'Отправлено: ' + j.sent.to + ' · ' + fmt(j.sent.amount) + ' 🔑'; $('toAmt').value = '';
-  } catch (e) { m.className = 'err'; m.textContent = e.message; }
-};
-
+// ---------- клики и синхронизация ----------
 $('coin').addEventListener('click', e => {
   if (!me) return;
   me.bal += me.perClick; pending++;
   const wrap = $('cw'), r = wrap.getBoundingClientRect();
-  const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + fmt(me.perClick);
-  f.style.left = (e.clientX - r.left - 12 + (Math.random() * 30 - 15)) + 'px';
-  f.style.top = (e.clientY - r.top - 20) + 'px';
-  wrap.appendChild(f); setTimeout(() => f.remove(), 800);
-  render();
+  const f = el('div', 'float', '+' + fmt(me.perClick));
+  f.style.left = (e.clientX - r.left - 12 + (Math.random() * 30 - 15)) + 'px'; f.style.top = (e.clientY - r.top - 20) + 'px';
+  wrap.append(f); setTimeout(() => f.remove(), 800); render();
 });
 setInterval(() => { if (me && me.perSec) { me.bal += me.perSec / 10; render(); } }, 100);
-setInterval(async () => {                          // синхронизация с сервером
+setInterval(async () => {
   if (!me || busy) return;
-  tickN++;
-  const n = pending;
+  tickN++; const n = pending;
   if (!n && tickN % 4) return;
   busy = true; pending = 0;
-  try {
-    const j = n ? await call('/api/tap', { n }) : await call('/api/state', {});
-    me = j.me; me.bal += pending * me.perClick; setNet('');
-  } catch (e) { pending += n; setNet(e.message === 'Failed to fetch' ? 'Нет связи с сервером…' : e.message); }
+  try { const j = n ? await call('/api/tap', { n }) : await call('/api/state', {}); me = j.me; me.bal += pending * me.perClick; setNet(''); }
+  catch (e) { pending += n; setNet(e.message); }
   busy = false; render();
 }, 1500);
 
-(async () => {
-  if (!token) return;
-  try { const j = await call('/api/state', {}); me = j.me; $('ov-reg').classList.remove('on'); render(); }
-  catch (e) { if (token) { setNet('Нет связи с сервером'); } }
-})();
+boot();
 </script>
 </body>
 </html>
