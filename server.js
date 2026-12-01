@@ -65,6 +65,15 @@ const routes = {
     const r = await c.query('INSERT INTO players(name,kid,av,th,t,bucket,created) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *', [name, kid, av, sha(token), now, BURST, now]);
     return [200, { token, me: pub(toP(r.rows[0])) }];
   },
+  '/api/profile': async (c, p, b) => {
+    const name = String(b.name || p.name).trim();
+    if (!NAME_RE.test(name)) return [400, { error: 'Ник: 2–30 символов, буквы, цифры, пробел, _ . -' }];
+    p.name = name;
+    if (/^https:\/\/kaltent\.online\/[^\s"'<>]{1,300}$/.test(String(b.av || ''))) p.av = String(b.av);
+    if (SAFE_ID.test(String(b.kid || ''))) p.kid = String(b.kid);
+    await c.query('UPDATE players SET name=$1, av=$2, kid=$3 WHERE id=$4', [p.name, p.av, p.kid, p.id]);
+    return [200, { me: pub(p) }];
+  },
   '/api/state': async (c, p) => [200, { me: pub(p) }],
   '/api/tap': async (c, p, b) => {
     let n = Math.floor(Number(b.n)); if (!(n > 0)) return [400, { error: 'Нет кликов' }];

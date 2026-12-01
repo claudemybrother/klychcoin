@@ -123,6 +123,10 @@
   <p class="txt m">Код входа нужен, чтобы вернуться в аккаунт, если браузер забудет игру. Никому его не показывай.</p>
   <input id="meCode" type="password" readonly>
   <button class="buy" id="meShow">Показать код</button>
+  <p class="txt m" style="margin-top:14px">Сменить ник:</p>
+  <input id="meNick" maxlength="30" autocomplete="off">
+  <button class="buy" id="meNickBtn">Сохранить</button>
+  <p class="txt m" id="meDbg" style="word-break:break-all;font-size:11px"></p>
   <p class="txt m" style="margin-top:14px">Войти в другой аккаунт по коду:</p>
   <input id="meLogin" placeholder="Код входа" autocomplete="off">
   <button class="buy" id="meLoginBtn">Войти</button><p id="meMsg" class="txt"></p></div></div></div>
@@ -188,15 +192,33 @@ async function call(path, body) {
 // ---------- kaltent (GameAPI.js) ----------
 const inKaltent = () => typeof VKAPI !== 'undefined' && window.parent !== window;
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+function dig(o, keys, d = 0) {                       // ищем поле на любой глубине вложенности
+  if (!o || typeof o !== 'object' || d > 3) return undefined;
+  for (const k of keys) { const v = o[k]; if ((typeof v === 'string' && v.trim()) || typeof v === 'number') return v; }
+  for (const k in o) { if (o[k] && typeof o[k] === 'object') { const r = dig(o[k], keys, d + 1); if (r !== undefined) return r; } }
+}
 async function getKaltentUser() {
   try {
     if (!inKaltent()) return null;
     const r = await withTimeout(VKAPI.getUser(), 2500);
-    const u = r.user || r.response || r;
-    const id = u.id ?? u.uid ?? u.user_id;
-    const name = String(u.name || [u.first_name, u.last_name].filter(Boolean).join(' ') || '').replace(/[^\p{L}\d _.\-]/gu, '').trim().slice(0, 30);
-    return { kid: id != null ? String(id) : '', name, av: u.photo_200 || u.photo_100 || u.photo_50 || u.photo || u.avatar || '' };
+    window.__ku = r;
+    const first = dig(r, ['first_name', 'firstName']), last = dig(r, ['last_name', 'lastName']);
+    let name = first ? first + ' ' + (last || '') : (dig(r, ['name', 'nickname', 'screen_name', 'username', 'login']) || '');
+    name = String(name).replace(/[^\p{L}\d _.\-]/gu, '').trim().slice(0, 30);
+    const id = dig(r, ['id', 'uid', 'user_id']);
+    let av = String(dig(r, ['photo_200', 'photo_100', 'photo_50', 'photo', 'avatar', 'avatar_url', 'image']) || '');
+    if (av.startsWith('/')) av = 'https://kaltent.online' + av;
+    return { kid: id != null ? String(id) : '', name, av };
   } catch (e) { return null; }
+}
+let synced = false;
+async function syncProfile() {                       // подтягиваем актуальные имя и фото из kaltent
+  if (synced || !me) return; synced = true;
+  const u = await getKaltentUser();
+  if (!u || u.name.length < 2) return;
+  if (me.kid && u.kid && me.kid !== u.kid) return;
+  if (u.name === me.name && me.kid === u.kid && (!u.av || u.av === me.av)) return;
+  try { me = (await call('/api/profile', { name: u.name, av: u.av, kid: u.kid })).me; render(); } catch (e) {}
 }
 async function getFriendIds() {
   if (!inKaltent()) throw new Error('no');
@@ -217,7 +239,7 @@ async function loginCode(code, msgEl) {
   try { me = (await call('/api/state', {})).me; saveToken(token); enter(); return true; }
   catch (e) { token = old; msgEl.className = 'txt err'; msgEl.textContent = e.status === 401 ? 'Неверный код' : e.message; return false; }
 }
-function enter() { $('ov-reg').classList.remove('on'); $('ov-me').classList.remove('on'); setNet(''); lastSig = ''; buildShop(); render(); }
+function enter() { $('ov-reg').classList.remove('on'); $('ov-me').classList.remove('on'); setNet(''); lastSig = ''; buildShop(); render(); syncProfile(); }
 async function boot() {
   $('rate').textContent = 'Загрузка…';
   call('/api/config').then(j => { cfg = j; $('ccFee').textContent = j.communityFee; }).catch(() => {});
@@ -236,6 +258,11 @@ $('regBtn').onclick = async () => {
   try { await register($('regName').value, u && u.kid, u && u.av); enter(); } catch (e) { m.className = 'txt err'; m.textContent = e.message; }
 };
 $('regCodeBtn').onclick = () => loginCode($('regCode').value, $('regMsg'));
+$('meNickBtn').onclick = async () => {
+  const m = $('meMsg'); m.className = 'txt'; m.textContent = '';
+  try { me = (await call('/api/profile', { name: $('meNick').value })).me; render(); m.className = 'txt okk'; m.textContent = 'Ник изменён'; $('meName').textContent = me.name; }
+  catch (e) { m.className = 'txt err'; m.textContent = e.message; }
+};
 $('meLoginBtn').onclick = () => loginCode($('meLogin').value, $('meMsg'));
 $('meShow').onclick = () => { const i = $('meCode'); i.type = i.type === 'password' ? 'text' : 'password'; i.value = token; };
 
@@ -341,7 +368,7 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
   const n = b.dataset.open;
   if (n === 'top') { topTab = 'all'; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'all')); $('pg-top').classList.add('on'); loadTop(); }
   else if (n === 'send') openSend();
-  else { if (n === 'me' && me) { $('meName').textContent = me.name; $('meId').textContent = me.id; $('meCode').value = token; $('meCode').type = 'password'; } open(n); }
+  else { if (n === 'me' && me) { $('meName').textContent = me.name; $('meId').textContent = me.id; $('meCode').value = token; $('meCode').type = 'password'; $('meNick').value = me.name; $('meDbg').textContent = 'Данные kaltent: ' + (window.__ku ? JSON.stringify(window.__ku).slice(0, 500) : 'нет'); } open(n); }
 });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ov, .page').classList.remove('on'));
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ov-reg') o.classList.remove('on'); }));
