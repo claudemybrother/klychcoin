@@ -197,18 +197,26 @@ function dig(o, keys, d = 0) {                       // ищем поле на �
   for (const k of keys) { const v = o[k]; if ((typeof v === 'string' && v.trim()) || typeof v === 'number') return v; }
   for (const k in o) { if (o[k] && typeof o[k] === 'object') { const r = dig(o[k], keys, d + 1); if (r !== undefined) return r; } }
 }
+const strs = (o, d = 0) => typeof o === 'string' ? [o] : (!o || typeof o !== 'object' || d > 2) ? [] : Object.values(o).flatMap(v => strs(v, d + 1));
+const cleanName = s => String(s || '').replace(/[^\p{L}\d _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+function extract(r) {
+  const first = dig(r, ['first_name', 'firstName']), last = dig(r, ['last_name', 'lastName']);
+  let name = first ? first + ' ' + (last || '') : (dig(r, ['name', 'nickname', 'screen_name', 'username', 'login']) || '');
+  if (!cleanName(name)) { const nm = r && (r.name ?? (r.user && r.user.name)); if (nm && typeof nm === 'object') name = strs(nm).join(' '); }
+  const id = dig(r, ['id', 'uid', 'user_id']);
+  let av = String(dig(r, ['photo_200', 'photo_100', 'photo_50', 'photo_max', 'photo', 'avatar', 'avatar_url', 'image']) || '');
+  if (av.startsWith('/')) av = 'https://kaltent.online' + av;
+  return { kid: id != null ? String(id) : '', name: cleanName(name), av };
+}
 async function getKaltentUser() {
   try {
     if (!inKaltent()) return null;
-    const r = await withTimeout(VKAPI.getUser(), 2500);
-    window.__ku = r;
-    const first = dig(r, ['first_name', 'firstName']), last = dig(r, ['last_name', 'lastName']);
-    let name = first ? first + ' ' + (last || '') : (dig(r, ['name', 'nickname', 'screen_name', 'username', 'login']) || '');
-    name = String(name).replace(/[^\p{L}\d _.\-]/gu, '').trim().slice(0, 30);
-    const id = dig(r, ['id', 'uid', 'user_id']);
-    let av = String(dig(r, ['photo_200', 'photo_100', 'photo_50', 'photo', 'avatar', 'avatar_url', 'image']) || '');
-    if (av.startsWith('/')) av = 'https://kaltent.online' + av;
-    return { kid: id != null ? String(id) : '', name, av };
+    let u = { kid: '', name: '', av: '' };
+    try { const r = await withTimeout(VKAPI.getUser(), 2500); window.__ku = r; u = extract(r); } catch (e) {}
+    if (u.name.length < 2) {                          // запасной способ: обычный метод API users.get
+      try { const r2 = await withTimeout(VKAPI.execute('users.get', { fields: 'photo_200' }), 3000); window.__ku2 = r2; const u2 = extract(r2); u = { kid: u.kid || u2.kid, name: u2.name, av: u.av || u2.av }; } catch (e) {}
+    }
+    return u;
   } catch (e) { return null; }
 }
 let synced = false;
@@ -368,7 +376,7 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
   const n = b.dataset.open;
   if (n === 'top') { topTab = 'all'; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'all')); $('pg-top').classList.add('on'); loadTop(); }
   else if (n === 'send') openSend();
-  else { if (n === 'me' && me) { $('meName').textContent = me.name; $('meId').textContent = me.id; $('meCode').value = token; $('meCode').type = 'password'; $('meNick').value = me.name; $('meDbg').textContent = 'Данные kaltent: ' + (window.__ku ? JSON.stringify(window.__ku).slice(0, 500) : 'нет'); } open(n); }
+  else { if (n === 'me' && me) { $('meName').textContent = me.name; $('meId').textContent = me.id; $('meCode').value = token; $('meCode').type = 'password'; $('meNick').value = me.name; $('meDbg').textContent = 'Данные kaltent: ' + (window.__ku ? JSON.stringify(window.__ku).slice(0, 400) : 'нет') + (window.__ku2 ? ' | users.get: ' + JSON.stringify(window.__ku2).slice(0, 300) : ''); } open(n); }
 });
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.ov, .page').classList.remove('on'));
 document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ov-reg') o.classList.remove('on'); }));
